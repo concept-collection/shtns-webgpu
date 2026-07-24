@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>shtns-webgpu — spherical harmonic transforms in the browser</title>
+    <style>
+      :root {
+        --bg: #ffffff;
+        --ink: #1f2328;
+        --ink-2: #57606a;
+        --line: #d0d7de;
+        --accent: #0969da;
+        color-scheme: light dark;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #14171a;
+          --ink: #e6e9ec;
+          --ink-2: #9aa4af;
+          --line: #333b44;
+          --accent: #58a6ff;
+        }
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font: 15px/1.5 system-ui, -apple-system, sans-serif;
+      }
+      main { max-width: 940px; margin: 0 auto; padding: 20px 16px 48px; }
+      h1 { font-size: 20px; margin: 0 0 2px; }
+      .sub { color: var(--ink-2); margin: 0 0 16px; font-size: 13px; }
+      .controls {
+        display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center;
+        padding: 10px 0 14px;
+      }
+      .controls label { color: var(--ink-2); font-size: 13px; }
+      select, input[type="number"], button {
+        font: inherit; font-size: 13px;
+        color: var(--ink); background: var(--bg);
+        border: 1px solid var(--line); border-radius: 6px;
+        padding: 4px 8px;
+      }
+      input[type="number"] { width: 5em; }
+      button { cursor: pointer; }
+      button:hover { border-color: var(--accent); }
+      #map {
+        width: 100%; display: block; border: 1px solid var(--line); border-radius: 6px;
+        background: var(--bg);
+      }
+      .bar-row { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+      #colorbar { border: 1px solid var(--line); border-radius: 3px; }
+      .bar-row span { font-size: 12px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+      .stats { margin-top: 10px; font-size: 13px; color: var(--ink-2); }
+      .stats b { color: var(--ink); font-weight: 600; }
+      #hover { min-height: 1.2em; font-variant-numeric: tabular-nums; }
+      #err { color: #b35900; white-space: pre-wrap; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>shtns-webgpu</h1>
+      <p class="sub">
+        fp32 spherical harmonic transforms on WebGPU, modeled on
+        <a href="https://nschaeff.bitbucket.io/shtns/">SHTNS</a> — scalar synthesis
+        and analysis on a Gauss grid.
+      </p>
+      <div class="controls">
+        <label>size
+          <select id="preset">
+            <option value="31">lmax 31 (32×64)</option>
+            <option value="63">lmax 63 (64×128)</option>
+            <option value="127" selected>lmax 127 (128×256)</option>
+            <option value="255">lmax 255 (256×512)</option>
+          </select>
+        </label>
+        <label>source
+          <select id="source">
+            <option value="single" selected>single mode Y<sub>l</sub><sup>m</sup></option>
+            <option value="random">random spectrum</option>
+            <option value="bandpass">random, l ∈ [lmax/3, 2·lmax/3]</option>
+          </select>
+        </label>
+        <label id="lmWrap">l <input id="inpL" type="number" min="0" value="8" />
+          m <input id="inpM" type="number" min="0" value="5" /></label>
+        <button id="reroll">new random seed</button>
+      </div>
+      <canvas id="map"></canvas>
+      <div class="bar-row">
+        <span id="vmin"></span>
+        <canvas id="colorbar" width="256" height="12"></canvas>
+        <span id="vmax"></span>
+        <span style="flex:1"></span>
+        <span id="hover"></span>
+      </div>
+      <p class="stats" id="stats"></p>
+      <p class="stats" id="err"></p>
+    </main>
+    <script type="module" src="/src/demo/main.ts"></script>
+  </body>
+</html>
